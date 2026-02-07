@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SPIRIT | The Beginning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --accent: #b91c1c; /* Deep Blood Red */
+            --bg-dark: #000000;
+            --border-light: rgba(255, 255, 255, 0.15);
+            --border-hover: #b91c1c;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Manrope', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* TYPOGRAPHY */
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .text-accent { color: var(--accent); }
+
+        /* FIXED BACKGROUND & HERO */
+        .hero-bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100dvh;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            width: 100%;
+            height: 100%;
+            background-image: url('https://stat5.bollywoodhungama.in/wp-content/uploads/2021/10/Spirit-1.jpg');
+            background-size: cover;
+            background-position: center top;
+            transform: scale(1.0);
+            will-change: transform, filter;
+        }
+
+        @media (max-width: 768px) {
+            .hero-bg {
+                background-position: 50% 20%; 
+            }
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Lighter gradient at the bottom so content doesn't disappear */
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,0.3) 0%,
+                rgba(0,0,0,0.1) 50%,
+                rgba(0,0,0,0.5) 85%,
+                rgba(0,0,0,0.95) 100%
+            );
+        }
+
+        /* FIXED HERO CONTENT LAYER */
+        .hero-content-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Centered but lifted via padding */
+            align-items: center;
+            z-index: 10;
+            pointer-events: none;
+            padding-bottom: 10vh; /* Lifts the center point up */
+        }
+        
+        .hero-content-inner {
+            pointer-events: auto;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            padding: 0 1rem;
+        }
+
+        .countdown-container {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cd-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            width: 70px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            transition: border-color 0.3s ease;
+        }
+        
+        @media (min-width: 768px) {
+            .cd-box {
+                width: 90px;
+                height: 100px;
+            }
+            .countdown-container {
+                gap: 1.5rem;
+            }
+        }
+        
+        .cd-box:hover {
+            border-color: var(--accent);
+        }
+
+        .cd-number {
+            font-family: 'Cinzel', serif;
+            color: var(--accent);
+            font-size: 1.8rem;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+        
+        @media (min-width: 768px) {
+            .cd-number {
+                font-size: 2.5rem;
+            }
+        }
+
+        .cd-label {
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #888;
+        }
+
+        /* CONTROL BAR - LIFTED HIGHER */
+        .control-bar {
+            position: absolute;
+            bottom: 25%; /* Mobile: Lifted way up */
+            width: 90%;
+            max-width: 1000px;
+            height: 50px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px;
+            backdrop-filter: blur(10px);
+            background: rgba(0,0,0,0.5);
+            pointer-events: auto;
+        }
+        
+        @media (min-width: 768px) {
+            .control-bar {
+                height: 60px;
+                bottom: 15%; /* Desktop: Lifted way up */
+                padding: 0 6px;
+            }
+        }
+
+        .control-btn {
+            height: 40px;
+            border-radius: 999px;
+            padding: 0 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: transparent;
+            color: white;
+            border: 1px solid transparent;
+        }
+        
+        @media (min-width: 768px) {
+            .control-btn {
+                height: 48px;
+                padding: 0 2rem;
+                font-size: 0.7rem;
+            }
+        }
+
+        .control-btn:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .status-text {
+            font-size: 0.5rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--accent);
+            text-align: center;
+        }
+        
+        @media (min-width: 768px) {
+            .status-text { font-size: 0.6rem; letter-spacing: 0.3em; }
+        }
+
+        /* SCROLLING CONTENT LAYER */
+        .content-layer {
+            position: relative;
+            z-index: 20;
+            background-color: #050505;
+            margin-top: 100dvh;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 -80px 100px rgba(0,0,0,1);
+        }
+
+        /* LAYOUTS */
+        .synopsis-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            align-items: start;
+            padding: 4rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            text-align: center;
+        }
+
+        @media (min-width: 768px) {
+            .synopsis-grid { 
+                grid-template-columns: 1fr 2fr 1fr; 
+                text-align: left;
+                padding: 6rem 5%;
+            }
+            .synopsis-grid > div:last-child { text-align: right; }
+        }
+
+        .outlined-card {
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            padding: 1.5rem;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.01);
+        }
+        
+        .outlined-card:hover {
+            border-color: var(--border-hover);
+            background: rgba(255,255,255,0.03);
+            transform: translateY(-2px);
+        }
+
+        .visual-card {
+            position: relative;
+            aspect-ratio: 16/9;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .visual-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s ease;
+            filter: brightness(0.7);
+        }
+
+        .visual-card:hover img {
+            transform: scale(1.05);
+            filter: brightness(1);
+        }
+
+        .visual-text {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            padding: 1.5rem;
+            width: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+        }
+        
+        @media (min-width: 768px) {
+            .visual-text { padding: 2.5rem; }
+        }
+
+        /* HEADER */
+        .brand-logo {
+            position: fixed;
+            top: 1.5rem;
+            left: 1.5rem;
+            z-index: 50;
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.15em;
+            color: white;
+            mix-blend-mode: difference;
+        }
+        
+        @media (min-width: 768px) {
+            .brand-logo { top: 2rem; left: 3rem; font-size: 1.5rem; letter-spacing: 0.2em; }
+        }
+
+        .nav-pill {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 50;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.5rem 1.2rem;
+            border-radius: 99px;
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            backdrop-filter: blur(5px);
+            transition: 0.3s;
+            mix-blend-mode: difference;
+            cursor: pointer;
+        }
+        
+        @media (min-width: 768px) {
+            .nav-pill { top: 2rem; right: 2rem; padding: 0.75rem 2rem; font-size: 0.7rem; }
+        }
+        
+        .nav-pill:hover { background: white; color: black; }
+
+        /* SCROLL TO TOP BTN */
+        .scroll-top-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            color: #555;
+        }
+        .scroll-top-btn:hover {
+            border-color: var(--accent);
+            background: rgba(185, 28, 28, 0.1);
+            color: white;
+        }
+
+        /* OVERLAYS */
+        .overlay-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #050505;
+            z-index: 100;
+            overflow-y: auto;
+            display: none;
+            opacity: 0;
+        }
+
+        .overlay-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem;
+        }
+        
+        @media (min-width: 768px) {
+            .overlay-content { padding: 6rem 2rem; }
+        }
+
+        .back-btn {
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 1rem 2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: 0.6rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #ccc;
+            margin-top: 3rem;
+        }
+
+        .back-btn:hover {
+            border-color: var(--accent);
+            color: white;
+            background: rgba(185, 28, 28, 0.1);
+            box-shadow: 0 0 20px rgba(185, 28, 28, 0.2);
+        }
+
+        .contact-box {
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 1.2rem 1.5rem;
+            color: var(--accent);
+            display: inline-block;
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            word-break: break-all;
+        }
+
+        /* Animation Classes */
+        .fade-up { opacity: 0; transform: translateY(30px); }
+    </style>
+</head>
+<body>
+
+    <!-- FIXED BACKGROUND -->
+    <div class="hero-bg-container">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+    </div>
+
+    <!-- HEADER -->
+    <div class="brand-logo">SPIRIT</div>
+    <button onclick="window.open('https://www.youtube.com/watch?v=VCGVPiD4BP0', '_blank')" class="nav-pill">WATCH</button>
+
+    <!-- FIXED HERO CONTENT -->
+    <div class="hero-content-wrapper" id="hero-content">
+        <div class="hero-content-inner">
+            <div class="flex items-center justify-center gap-2 mb-2 opacity-80">
+                <span class="text-accent text-[0.5rem] md:text-[0.65rem] uppercase tracking-[0.25em] font-semibold">Mythological Power</span>
+                <span class="text-white/40 text-[0.5rem] md:text-[0.65rem]">•</span>
+                <span class="text-accent text-[0.5rem] md:text-[0.65rem] uppercase tracking-[0.25em] font-semibold">Cosmic Scale</span>
+            </div>
+
+            <!-- Responsive Font Size for Date -->
+            <h1 class="font-cinzel text-[clamp(2.5rem,10vw,7.5rem)] text-white leading-[1] mb-2 drop-shadow-2xl">
+                05 MARCH 2027
+            </h1>
+            
+            <p class="text-[0.55rem] md:text-[0.65rem] uppercase tracking-[0.3em] md:tracking-[0.4em] text-gray-400 mb-6 md:mb-8">
+                Countdown to the Mythic Arrival
+            </p>
+
+            <!-- COUNTDOWN -->
+            <div class="countdown-container">
+                <div class="cd-box">
+                    <span id="days" class="cd-number">000</span>
+                    <span class="cd-label">Days</span>
+                </div>
+                <div class="cd-box">
+                    <span id="hours" class="cd-number">00</span>
+                    <span class="cd-label">Hours</span>
+                </div>
+                <div class="cd-box">
+                    <span id="minutes" class="cd-number">00</span>
+                    <span class="cd-label">Minutes</span>
+                </div>
+                <div class="cd-box">
+                    <span id="seconds" class="cd-number">00</span>
+                    <span class="cd-label">Seconds</span>
+                </div>
+            </div>
+
+            <!-- CONTROL BAR -->
+            <div class="control-bar">
+                <button class="control-btn" onclick="window.open('https://www.youtube.com/watch?v=VCGVPiD4BP0', '_blank')">
+                    <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    Watch
+                </button>
+                <span class="status-text hidden md:block">Countdown Active</span>
+                <button class="control-btn" onclick="addToCalendar()">Add Reminder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENT LAYER (Slides Up) -->
+    <div class="content-layer">
+        
+        <!-- SYNOPSIS -->
+        <div class="synopsis-grid">
+            <div class="pt-2">
+                <h2 class="font-cinzel text-2xl tracking-[0.2em] text-accent">SPIRIT</h2>
+            </div>
+            <div>
+                <p class="text-gray-400 text-xs md:text-sm leading-7 md:leading-8 font-light tracking-wide fade-scroll">
+                    Spirit is an upcoming Indian epic action drama directed by Sandeep Reddy Vanga. Starring Prabhas as a ruthless cop, the film is scheduled to release worldwide on March 5, 2027. This official countdown website tracks the exact time left until the storm hits the theaters.
+                </p>
+            </div>
+            <div class="md:text-right">
+                <button onclick="window.open('https://www.tseries.com/')" class="border border-white/30 px-6 py-2 md:px-8 md:py-3 rounded-full text-[0.55rem] md:text-[0.65rem] tracking-[0.25em] uppercase hover:bg-white hover:text-black transition duration-300">
+                    Official Site
+                </button>
+            </div>
+        </div>
+
+        <!-- VISUALS -->
+        <div class="px-4 md:px-12 py-12 md:py-16">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                <div class="visual-card group cursor-pointer fade-scroll">
+                    <!-- RED POSTER IMAGE (Typography) -->
+                    <img src="spirit.png" alt="The Ruthless Cop" class="object-cover" style="object-position: center;">
+                    <div class="visual-text">
+                        <h3 class="font-cinzel text-2xl md:text-3xl text-white mb-2 md:mb-3">THE RUTHLESS COP</h3>
+                        <p class="text-gray-400 text-[0.6rem] md:text-xs tracking-widest uppercase group-hover:text-accent transition">Where justice ends, his spirit begins</p>
+                    </div>
+                </div>
+                
+                <div class="visual-card group cursor-pointer fade-scroll">
+                    <img src="https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?q=80&w=1000&auto=format&fit=crop" alt="Prophecy">
+                    <div class="visual-text">
+                        <h3 class="font-cinzel text-2xl md:text-3xl text-white mb-2 md:mb-3">THE PROPHECY</h3>
+                        <p class="text-gray-400 text-[0.6rem] md:text-xs tracking-widest uppercase group-hover:text-accent transition">When Spirit awakens, the cosmos trembles</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CAST & CREW -->
+        <div class="px-4 md:px-12 py-12 md:py-16 bg-[#080808] border-t border-white/5">
+            <div class="text-center mb-12 fade-scroll">
+                <h2 class="font-cinzel text-3xl md:text-4xl text-accent tracking-[0.15em]">CAST & CREW</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                <div class="outlined-card fade-scroll">
+                    <span class="text-[0.55rem] tracking-[0.25em] uppercase text-gray-500 mb-3 block">The Lead</span>
+                    <h3 class="font-cinzel text-lg md:text-xl text-white">PRABHAS</h3>
+                </div>
+                <div class="outlined-card fade-scroll">
+                    <span class="text-[0.55rem] tracking-[0.25em] uppercase text-gray-500 mb-3 block">Lead Actress</span>
+                    <h3 class="font-cinzel text-lg md:text-xl text-white">TRIPTII DIMRI</h3>
+                </div>
+                <div class="outlined-card fade-scroll">
+                    <span class="text-[0.55rem] tracking-[0.25em] uppercase text-gray-500 mb-3 block">Antagonist</span>
+                    <h3 class="font-cinzel text-lg md:text-xl text-white">VIVEK OBEROI</h3>
+                </div>
+                <div class="outlined-card fade-scroll">
+                    <span class="text-[0.55rem] tracking-[0.25em] uppercase text-gray-500 mb-3 block">Director</span>
+                    <h3 class="font-cinzel text-lg md:text-xl text-white">SANDEEP REDDY VANGA</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="bg-black py-12 md:py-16 px-6 md:px-16 border-t border-white/5 text-[0.65rem] tracking-[0.2em] uppercase text-gray-500">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-10">
+                <!-- Left Side -->
+                <div class="flex flex-col gap-6 text-left w-full md:w-1/2">
+                    <h2 class="font-cinzel text-2xl md:text-3xl text-accent tracking-[0.15em] mb-2">SPIRIT</h2>
+                    <div class="space-y-2">
+                        <p>&copy; 2027 SPIRIT. All Rights Reserved.</p>
+                        <p class="normal-case tracking-wide opacity-60 text-[0.6rem]">This is a fan-made countdown website. All rights belong to respective owners.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-4 md:gap-6 mt-2 text-gray-400">
+                        <button onclick="openOverlay('privacy')" class="hover:text-white transition uppercase tracking-[0.2em]">Privacy Policy</button>
+                        <span class="text-gray-800">|</span>
+                        <button onclick="openOverlay('contact')" class="hover:text-accent transition uppercase tracking-[0.2em]">Contact</button>
+                    </div>
+                </div>
+
+                <!-- Right Side -->
+                <div class="flex flex-wrap gap-10 md:gap-16 text-left w-full md:w-auto justify-between md:justify-end items-end">
+                    <div class="flex flex-col gap-4">
+                        <span class="text-white opacity-30 text-[0.55rem]">Follow</span>
+                        <a href="https://instagram.com/iam_prash99" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition">Instagram</a>
+                        <a href="https://x.com/prashant_says99" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition">Twitter</a>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <span class="text-white opacity-30 text-[0.55rem]">Developer</span>
+                        <span class="hover:text-white transition">Prashant Ratnala</span>
+                    </div>
+                    
+                    <!-- Back to Top -->
+                    <div class="pb-1">
+                        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="scroll-top-btn group">
+                            <svg class="w-4 h-4 transform group-hover:-translate-y-1 transition duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 md:mt-12 border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-start md:items-center opacity-40 gap-2 md:gap-0">
+                <p class="text-[0.55rem] tracking-[0.2em]">Hyderabad, India</p>
+                <p class="text-[0.55rem] tracking-[0.2em]">Crafted by Prashant Ratnala</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- PRIVACY POLICY OVERLAY -->
+    <div id="privacy-overlay" class="overlay-screen">
+        <div class="overlay-content">
+            <h2 class="font-cinzel text-3xl md:text-4xl text-accent tracking-widest mb-8 md:mb-12">PRIVACY POLICY</h2>
+            <div class="space-y-8 md:space-y-12 text-gray-400 text-sm font-light leading-relaxed">
+                <div>
+                    <p class="uppercase text-white tracking-widest text-xs mb-4">Effective Date: February 7, 2026</p>
+                    <p>This website does not directly collect personal information from users.</p>
+                </div>
+            </div>
+            <button onclick="closeOverlay('privacy')" class="back-btn group">
+                <span class="group-hover:-translate-x-1 transition-transform">←</span>
+                BACK TO COUNTDOWN
+            </button>
+        </div>
+    </div>
+
+    <!-- CONTACT OVERLAY -->
+    <div id="contact-overlay" class="overlay-screen">
+        <div class="overlay-content">
+            <h2 class="font-cinzel text-3xl md:text-4xl text-accent tracking-widest mb-8 md:mb-12">CONTACT US</h2>
+            <div class="space-y-12 md:space-y-16 text-gray-400 text-sm font-light">
+                <div>
+                    <h3 class="font-cinzel text-lg md:text-xl text-[#c8aa6e] mb-4 md:mb-6 tracking-wider">GET IN TOUCH</h3>
+                    <p class="text-xs mb-2">You can reach us via email:</p>
+                    <div class="contact-box">autizprashant20@gmail.com</div>
+                </div>
+                <div>
+                    <h3 class="font-cinzel text-lg md:text-xl text-[#c8aa6e] mb-4 tracking-wider">FOLLOW THE DEVELOPER</h3>
+                    <p class="mb-2">Instagram:</p>
+                    <a href="https://instagram.com/iam_prash99" target="_blank" rel="noopener noreferrer" class="text-white hover:text-accent transition">@iam_prash99</a>
+                </div>
+            </div>
+            <button onclick="closeOverlay('contact')" class="back-btn group">
+                <span class="group-hover:-translate-x-1 transition-transform">←</span>
+                BACK TO COUNTDOWN
+            </button>
+        </div>
+    </div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // HERO ANIMATIONS - SLOWER & SMOOTHER BLEND
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: "body",
+                start: "top top",
+                end: "90% top", // Extended to allow slower fade out
+                scrub: 1.5 // Slower scrub for heavier feel
+            }
+        });
+
+        tl.to(".hero-bg", {
+            filter: "blur(20px) brightness(0.3)",
+            scale: 1.1,
+            ease: "none"
+        }, 0);
+
+        tl.to("#hero-content", {
+            opacity: 0,
+            y: -150,
+            scale: 0.95,
+            ease: "power1.inOut"
+        }, 0);
+
+        // FADE UP CONTENT
+        gsap.utils.toArray('.fade-scroll').forEach((element) => {
+            gsap.fromTo(element, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", scrollTrigger: { trigger: element, start: "top 90%", toggleActions: "play none none reverse" } });
+        });
+
+        // COUNTDOWN
+        const releaseDate = new Date("March 5, 2027 00:00:00").getTime();
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const difference = releaseDate - now;
+            if (difference > 0) {
+                document.getElementById("days").innerText = Math.floor(difference / (1000 * 60 * 60 * 24)).toString().padStart(3, '0');
+                document.getElementById("hours").innerText = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+                document.getElementById("minutes").innerText = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+                document.getElementById("seconds").innerText = Math.floor((difference % (1000 * 60)) / 1000).toString().padStart(2, '0');
+            }
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // OVERLAY LOGIC
+        function openOverlay(type) {
+            const overlay = document.getElementById(type + '-overlay');
+            overlay.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            gsap.to(overlay, { opacity: 1, duration: 0.5, ease: "power2.out" });
+        }
+
+        function closeOverlay(type) {
+            const overlay = document.getElementById(type + '-overlay');
+            gsap.to(overlay, { opacity: 0, duration: 0.5, ease: "power2.in", onComplete: () => { overlay.style.display = 'none'; document.body.style.overflow = ''; } });
+        }
+
+        function addToCalendar() {
+            const icsContent = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nURL:${window.location.href}\nDTSTART:20270305T000000\nDTEND:20270305T235959\nSUMMARY:Spirit Movie Release\nDESCRIPTION:Worldwide release of Spirit.\nLOCATION:Worldwide\nEND:VEVENT\nEND:VCALENDAR`;
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.setAttribute('download', 'spirit-release.ics');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
